@@ -1,0 +1,188 @@
+# Production Security Policy
+# Restrictive policy for production environments with hardware-backed authentication
+
+context: production
+description: "Restrictive policy for production deployments"
+version: "1.0"
+
+# Tool access control
+tools:
+  # Minimal toolset for production operations
+  allowed:
+    - git
+    - make
+    - systemctl
+    - journalctl
+
+  blocked:
+    - wget
+    - curl
+    - nc
+    - netcat
+
+  # All production tools require confirmation
+  require_confirmation:
+    - git
+    - make
+    - systemctl
+
+# Network access control
+network:
+  # Restrict outbound access
+  allow_outbound: true
+  allow_inbound: false
+
+  # Strict domain whitelist
+  allowed_domains:
+    - "api.anthropic.com"  # For AI if enabled
+
+  blocked_domains: []
+
+  # Block most ports
+  blocked_ports:
+    - 25    # SMTP
+    - 587   # SMTP TLS
+    - 23    # Telnet
+    - 21    # FTP
+
+  rate_limit: 20  # Conservative rate limiting
+
+# AI backend configuration
+ai:
+  # Only allow local AI (no cloud in production)
+  backends:
+    - local
+
+  # Minimal context injection
+  context_injection:
+    - working_directory
+    - command_history
+
+  max_context_size: 8000
+
+  # Aggressive secret filtering
+  filter_secrets: true
+
+  secret_patterns:
+    - "-----BEGIN.*PRIVATE KEY-----"
+    - "-----BEGIN.*CERTIFICATE-----"
+    - "password\\s*[:=]\\s*\\S+"
+    - "api[_-]?key\\s*[:=]\\s*\\S+"
+    - "secret\\s*[:=]\\s*\\S+"
+    - "token\\s*[:=]\\s*\\S+"
+    - "[0-9]{13,19}"  # Credit card numbers
+
+  # AI suggestions disabled in production
+  allow_suggestions: false
+  confirm_suggestions: true
+
+# Hardware access control
+hardware:
+  # Hardware access allowed but strictly controlled
+  allow_direct_access: true
+
+  # REQUIRE hardware authentication for all operations
+  require_auth: true
+
+  # Specific devices only
+  allowed_devices:
+    - "/dev/ttyUSB0"  # Specific production interface
+    - "/dev/hidraw0"  # Security dongle
+
+  blocked_devices:
+    - "/dev/sd*"
+    - "/dev/nvme*"
+    - "/dev/ttyUSB[1-9]*"
+
+  protocols:
+    modbus: true
+    opcua: true
+    canbus: false
+
+# Filesystem access control
+filesystem:
+  # Strict path restrictions
+  allowed_paths:
+    - "/opt/production/*"
+    - "/var/log/production/*"
+    - "/tmp/warrior/*"
+
+  blocked_paths:
+    - "/etc/*"
+    - "/root/*"
+    - "/home/*"
+    - "*/.ssh/*"
+    - "*/.gnupg/*"
+
+  readonly_paths:
+    - "/etc/*"
+    - "/usr/*"
+    - "/opt/production/config/*"
+
+  # Require confirmation for ALL destructive operations
+  confirm_delete: true
+  confirm_overwrite: true
+
+# Credential vault permissions
+vault:
+  allow_access: true
+
+  # Read-only in production
+  operations:
+    - read
+
+  # Specific keys only
+  allowed_keys:
+    - "production-.*"
+    - "hardware-.*"
+
+  confirm_write: true
+
+# Audit configuration
+audit:
+  # VERBOSE logging in production
+  log_level: verbose
+
+  # Log EVERYTHING
+  log_commands: true
+  log_ai_queries: true
+  log_hardware_ops: true
+  log_network_ops: true
+  log_file_ops: true
+  log_vault_ops: true
+
+  # Include full context
+  log_output: true
+  log_ai_responses: true
+
+# Session management
+session:
+  # Snapshots for rollback capability
+  allow_snapshots: true
+  auto_snapshot_interval: 300  # Every 5 minutes
+  max_snapshots: 100
+
+  # No session sharing in production
+  allow_sharing: false
+  encrypt_shared: true
+
+# Resource limits
+limits:
+  # Conservative limits
+  plugin_memory: 256
+  plugin_cpu: 50
+  plugin_fds: 256
+  plugin_connections: 10
+  plugin_processes: 5
+
+# Notifications
+notifications:
+  # Alert on ALL security events
+  on_policy_violation: true
+  on_auth_failure: true
+  on_suspicious_activity: true
+
+  methods:
+    - log
+    - syslog
+    # - email  # Configure for production alerts

@@ -1,0 +1,70 @@
+# Build artifacts
+build/
+dist/
+*.o
+*.so
+*.a
+*.dylib
+
+# Binaries
+warrior
+*.exe
+
+# Debug files
+*.dSYM/
+*.su
+*.idb
+*.pdb
+vgcore.*
+core
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Test artifacts
+test-results/
+coverage/
+*.gcov
+*.gcno
+*.gcda
+
+# Configuration (user-specific)
+*.local.toml
+*.local.yaml
+
+# Logs
+*.log
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Documentation build
+docs/_build/
+docs/html/
+docs/latex/
+
+# Package manager
+node_modules/
+.npm/
+.yarn/
+
+# Credentials and secrets
+*.key
+*.pem
+*.p12
+vault.enc
+.env
+.env.local
+
+# Alpine package building
+*.apk
+.abuild/
+pkg/
+src/

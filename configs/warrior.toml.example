@@ -1,0 +1,161 @@
+# Warrior Configuration Example
+# Copy to ~/.warrior/config.toml or /etc/warrior/config.toml
+
+[session]
+# Default security context (development, production, air-gap, classified)
+default_context = "development"
+
+# Command history size
+history_size = 10000
+
+# Auto-sync session state to disk
+auto_sync = true
+
+# Session backup interval (seconds)
+backup_interval = 300
+
+[ai]
+# Default AI backend (local, claude, openai, custom)
+default_backend = "local"
+
+# Fallback backend if primary fails
+fallback_backend = "claude"
+
+# Local model configuration
+local_model = "/opt/warrior/models/codellama-7b-q4.gguf"
+local_context_size = 4096
+local_threads = 4
+
+# Claude API configuration
+claude_api_key = "vault://claude-api-key"  # Reference to vault
+claude_model = "claude-sonnet-4-5-20250929"
+claude_max_tokens = 4096
+
+# OpenAI API configuration
+openai_api_key = "vault://openai-api-key"
+openai_model = "gpt-4"
+openai_max_tokens = 4096
+
+# Context injection settings
+[ai.context]
+include_working_directory = true
+include_command_history = true
+include_file_contents = true
+include_hardware_state = false
+max_context_size = 32000
+
+# Response caching
+[ai.cache]
+enabled = true
+ttl = 3600  # seconds
+max_size = 100  # MB
+
+[security]
+# Policy file location
+policy_file = "~/.warrior/policies/development.yaml"
+
+# Audit log location
+audit_log = "/var/log/warrior/audit.log"
+
+# Audit log rotation
+audit_max_size = 100  # MB
+audit_max_age = 90    # days
+
+# Credential vault backend (memory, file, tpm, usb_dongle, hsm)
+vault_backend = "file"
+vault_file = "~/.warrior/vault.enc"
+
+# Encryption key source for vault (password, hardware, tpm)
+vault_key_source = "password"
+
+[hardware]
+# USB security dongle
+dongle_path = "/dev/hidraw0"
+dongle_vendor_id = "0x1234"
+dongle_product_id = "0x5678"
+
+# Require hardware authentication for sensitive operations
+require_auth = false
+
+# TPM configuration
+tpm_device = "/dev/tpm0"
+tpm_enabled = false
+
+# Industrial protocol timeouts (milliseconds)
+modbus_timeout = 1000
+opcua_timeout = 5000
+serial_timeout = 500
+
+[plugins]
+# Plugin search paths
+search_paths = [
+    "/opt/warrior/plugins",
+    "~/.warrior/plugins"
+]
+
+# Auto-load plugins
+auto_load = [
+    "cli/vim",
+    "cli/git",
+    "ai/local"
+]
+
+# Plugin-specific configuration
+[plugins.vim]
+syntax_highlighting = true
+auto_save = true
+project_context = true
+
+[plugins.git]
+auto_sign = false
+sign_with_hardware = false
+audit_commits = true
+
+[power]
+# Idle timeout before entering low-power mode (seconds)
+idle_timeout = 300
+
+# Suspend plugins when idle
+suspend_plugins = true
+
+# Wake on specific events
+wake_on_command = true
+wake_on_filesystem = true
+wake_on_hardware = false
+
+[ui]
+# Prompt customization
+prompt = "warrior> "
+show_context = true
+show_security_level = true
+
+# Color scheme (none, basic, extended)
+colors = "basic"
+
+# Enable command completion
+completion = true
+
+[logging]
+# Log level (debug, info, warn, error)
+level = "info"
+
+# Log file location
+file = "~/.warrior/warrior.log"
+
+# Log rotation
+max_size = 50  # MB
+max_backups = 5
+
+[network]
+# HTTP proxy configuration
+http_proxy = ""
+https_proxy = ""
+
+# Timeout for network operations (seconds)
+timeout = 30
+
+# Maximum retries for failed requests
+max_retries = 3
+
+# DNS configuration
+dns_servers = []  # Empty = use system default

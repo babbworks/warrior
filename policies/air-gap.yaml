@@ -1,0 +1,190 @@
+# Air-Gap Security Policy
+# Maximum security for classified/isolated environments with no network access
+
+context: air-gap
+description: "Air-gapped policy for isolated systems with no network access"
+version: "1.0"
+
+# Tool access control
+tools:
+  allowed:
+    - vim
+    - git
+    - gcc
+    - make
+    - gdb
+    - objdump
+    - hexdump
+
+  blocked:
+    - wget
+    - curl
+    - ssh
+    - scp
+    - rsync
+    - nc
+    - netcat
+    - ftp
+    - telnet
+
+  require_confirmation:
+    - git  # Even offline git operations tracked
+
+# Network access control
+network:
+  # ZERO network access
+  allow_outbound: false
+  allow_inbound: false
+
+  allowed_domains: []
+  blocked_domains: ["*"]  # Block everything
+
+  blocked_ports: ["*"]
+
+  rate_limit: 0
+
+# AI backend configuration
+ai:
+  # ONLY local AI models
+  backends:
+    - local
+
+  # Minimal context
+  context_injection:
+    - working_directory
+    - command_history
+
+  max_context_size: 4096
+
+  # Maximum secret filtering
+  filter_secrets: true
+
+  secret_patterns:
+    - "-----BEGIN.*-----"
+    - "password"
+    - "passwd"
+    - "secret"
+    - "key"
+    - "token"
+    - "credential"
+    - "[0-9]{13,19}"
+    - "[0-9a-fA-F]{32,}"
+
+  allow_suggestions: true
+  confirm_suggestions: true
+
+# Hardware access control
+hardware:
+  # Hardware access with strict authentication
+  allow_direct_access: true
+
+  # ALWAYS require hardware authentication
+  require_auth: true
+
+  # Specific approved devices only
+  allowed_devices:
+    - "/dev/hidraw0"  # Security dongle ONLY
+
+  # Block everything else
+  blocked_devices:
+    - "/dev/ttyUSB*"
+    - "/dev/ttyACM*"
+    - "/dev/sd*"
+    - "/dev/nvme*"
+    - "/dev/mmcblk*"
+
+  protocols:
+    modbus: false
+    opcua: false
+    canbus: false
+
+# Filesystem access control
+filesystem:
+  # Strict workspace isolation
+  allowed_paths:
+    - "/opt/classified/*"
+    - "/tmp/warrior/*"
+
+  blocked_paths:
+    - "/etc/*"
+    - "/root/*"
+    - "/home/*"
+    - "/mnt/*"
+    - "/media/*"
+    - "*/.ssh/*"
+    - "*/.gnupg/*"
+
+  readonly_paths:
+    - "/etc/*"
+    - "/usr/*"
+
+  # Confirm ALL destructive operations
+  confirm_delete: true
+  confirm_overwrite: true
+
+# Credential vault permissions
+vault:
+  allow_access: true
+
+  # Read-only access
+  operations:
+    - read
+
+  # Pre-provisioned keys only
+  allowed_keys:
+    - "classified-.*"
+    - "hardware-dongle"
+
+  # Writing disabled
+  confirm_write: true
+
+# Audit configuration
+audit:
+  # Maximum verbosity
+  log_level: verbose
+
+  # Log absolutely everything
+  log_commands: true
+  log_ai_queries: true
+  log_hardware_ops: true
+  log_network_ops: true
+  log_file_ops: true
+  log_vault_ops: true
+
+  # Full output capture
+  log_output: true
+  log_ai_responses: true
+
+  # Write to write-once media if available
+  # log_to_worm: true
+
+# Session management
+session:
+  # Full snapshot capability for forensics
+  allow_snapshots: true
+  auto_snapshot_interval: 60  # Every minute
+  max_snapshots: 1000
+
+  # No session sharing
+  allow_sharing: false
+  encrypt_shared: true
+
+# Resource limits
+limits:
+  # Strict limits
+  plugin_memory: 512
+  plugin_cpu: 80
+  plugin_fds: 128
+  plugin_connections: 0   # No network connections
+  plugin_processes: 3
+
+# Notifications
+notifications:
+  # Alert on everything
+  on_policy_violation: true
+  on_auth_failure: true
+  on_suspicious_activity: true
+
+  methods:
+    - log
+    # Network methods disabled in air-gap

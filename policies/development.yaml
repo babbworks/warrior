@@ -1,0 +1,227 @@
+# Development Security Policy
+# Permissive policy for development work with full tool access
+
+context: development
+description: "Permissive policy for development environments"
+version: "1.0"
+
+# Tool access control
+tools:
+  # Allowed tools (whitelist)
+  allowed:
+    - vim
+    - emacs
+    - nano
+    - git
+    - gcc
+    - g++
+    - make
+    - cmake
+    - gdb
+    - lldb
+    - python
+    - node
+    - cargo
+    - go
+    - rustc
+
+  # Blocked tools (blacklist overrides whitelist)
+  blocked: []
+
+  # Require confirmation for these tools
+  require_confirmation: []
+
+# Network access control
+network:
+  # Allow outbound network access
+  allow_outbound: true
+
+  # Allow inbound connections
+  allow_inbound: false
+
+  # Allowed domains (empty = all allowed)
+  allowed_domains:
+    - "api.anthropic.com"
+    - "api.openai.com"
+    - "github.com"
+    - "gitlab.com"
+
+  # Blocked domains
+  blocked_domains: []
+
+  # Blocked ports
+  blocked_ports:
+    - 25   # SMTP
+    - 587  # SMTP TLS
+
+  # Rate limiting (requests per minute)
+  rate_limit: 100
+
+# AI backend configuration
+ai:
+  # Allowed AI backends
+  backends:
+    - local
+    - claude
+    - openai
+
+  # Context injection permissions
+  context_injection:
+    - working_directory
+    - command_history
+    - file_contents
+    - environment_variables
+
+  # Maximum context size (tokens)
+  max_context_size: 32000
+
+  # Filter sensitive data from context
+  filter_secrets: true
+
+  # Patterns to filter (regex)
+  secret_patterns:
+    - "-----BEGIN.*PRIVATE KEY-----"
+    - "password\\s*=\\s*['\"].*['\"]"
+    - "api[_-]?key\\s*=\\s*['\"].*['\"]"
+    - "secret\\s*=\\s*['\"].*['\"]"
+
+  # Allow AI to suggest commands
+  allow_suggestions: true
+
+  # Require confirmation before executing AI suggestions
+  confirm_suggestions: true
+
+# Hardware access control
+hardware:
+  # Allow direct hardware access
+  allow_direct_access: true
+
+  # Require hardware authentication
+  require_auth: false
+
+  # Allowed device patterns (glob)
+  allowed_devices:
+    - "/dev/ttyUSB*"
+    - "/dev/ttyACM*"
+    - "/dev/hidraw*"
+    - "/dev/i2c-*"
+    - "/dev/spidev*"
+
+  # Blocked devices
+  blocked_devices:
+    - "/dev/sd*"   # Block direct disk access
+    - "/dev/nvme*"
+
+  # Industrial protocol permissions
+  protocols:
+    modbus: true
+    opcua: true
+    canbus: true
+
+# Filesystem access control
+filesystem:
+  # Allowed paths (glob)
+  allowed_paths:
+    - "/home/*"
+    - "/tmp/*"
+    - "/var/tmp/*"
+
+  # Blocked paths
+  blocked_paths:
+    - "/etc/shadow"
+    - "/etc/passwd"
+    - "/root/*"
+    - "*/.*ssh/id_*"  # SSH private keys
+
+  # Read-only paths
+  readonly_paths:
+    - "/etc/*"
+    - "/usr/*"
+
+  # Require confirmation for destructive operations
+  confirm_delete: false
+  confirm_overwrite: false
+
+# Credential vault permissions
+vault:
+  # Allow access to credential vault
+  allow_access: true
+
+  # Operations requiring vault access
+  operations:
+    - read
+    - write
+    - delete
+
+  # Key patterns allowed (regex)
+  allowed_keys:
+    - ".*"  # All keys allowed in development
+
+  # Require confirmation for vault writes
+  confirm_write: false
+
+# Audit configuration
+audit:
+  # Audit logging level (none, basic, verbose)
+  log_level: info
+
+  # What to log
+  log_commands: true
+  log_ai_queries: true
+  log_hardware_ops: true
+  log_network_ops: true
+  log_file_ops: false  # Too verbose for development
+  log_vault_ops: true
+
+  # Include command output in logs
+  log_output: false
+
+  # Include AI responses in logs
+  log_ai_responses: false
+
+# Session management
+session:
+  # Allow session snapshots
+  allow_snapshots: true
+
+  # Auto-snapshot interval (seconds, 0 = disabled)
+  auto_snapshot_interval: 0
+
+  # Maximum snapshot count
+  max_snapshots: 10
+
+  # Allow session sharing
+  allow_sharing: true
+
+  # Require encryption for shared sessions
+  encrypt_shared: false
+
+# Resource limits
+limits:
+  # Maximum memory per plugin (MB)
+  plugin_memory: 1024
+
+  # Maximum CPU per plugin (percentage)
+  plugin_cpu: 100
+
+  # Maximum file descriptors per plugin
+  plugin_fds: 1024
+
+  # Maximum network connections per plugin
+  plugin_connections: 100
+
+  # Maximum processes per plugin
+  plugin_processes: 10
+
+# Notifications
+notifications:
+  # Notify on security events
+  on_policy_violation: true
+  on_auth_failure: true
+  on_suspicious_activity: true
+
+  # Notification methods
+  methods:
+    - log      # Write to audit log
+    # - email  # Send email
+    # - syslog # Send to syslog
