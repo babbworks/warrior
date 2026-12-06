@@ -6,6 +6,10 @@
 
 This is a durable learning record. Add dated findings as reviews, scans, experiments and designs produce evidence. Keep observations, interpretations, decisions and unresolved questions distinct. Do not treat a pattern described here as adopted until a separate decision says so.
 
+## Evidence registers
+
+The comparative source scans and master workbooks are indexed in [INDEX.md](INDEX.md). The CSVs in [Workwarrior](../../landscape/workwarrior/README.md), [WebWarrior](../../landscape/webwarrior/README.md) and [Warrior synthesis](../../landscape/warrior/README.md) are the source of truth; each workbook is generated from its set.
+
 ## Direction
 
 Warrior is intended to deeply inter-relate primitive personal productivity tools. Its first implementations should be able to reach those capabilities through several forms: CLI, desktop, TUI, Android, iOS and potentially browser/web interfaces. It may use local browser storage, local files or remote storage, but the central experience should work strongly as a personal work suite without an internet connection. Cloud service is not a prerequisite for the product to be useful.
