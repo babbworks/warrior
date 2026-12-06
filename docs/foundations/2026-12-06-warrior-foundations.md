@@ -100,7 +100,52 @@ Use a journal entry as the first identity-and-reconciliation example because it 
 
 Do not implement a sync protocol until this example has made the identity, history, transport and conflict boundaries concrete.
 
+## Journal-entry findings (2026-12-06)
+
+This is a code inspection, not a runtime test. The paths below name the source repositories and current files inspected.
+
+### Current behavior observed
+
+| Concern | Workwarrior | WebWarrior |
+|---|---|---|
+| Native/storage form | JRNL-compatible text files, configured per profile in `jrnl.yaml`. `ww journal write` appends a timestamped entry to the configured file; `ww jrnl` remains a JRNL passthrough. See `babbworks/workwarrior/bin/ww`, `cmd_journal` and `cmd_jrnl_passthrough`. | One object per entry in the profile's `journal_entries` IndexedDB store. The UI calls the journal service. See `babbworks/WebWarrior/services/journal/index.js` and `storage/db.js`. |
+| Identity currently used | Scanner derives `date_slug` as `YYYY-MM-DD_HH-MM` from the JRNL header. Community source references use `{profile}.journal.{date_slug}`. See `lib/journal_scanner.py` and `services/community/community_store.py`. | `journal_entries` uses IndexedDB `id` with `autoIncrement`; this key is local to that database and is not an app-wide portable identity. |
+| Edits and annotations | The scanner addresses entries by `date_slug`; its annotation operation writes an annotation block into the JRNL file. The general JRNL command is still passed through. | Annotations are timestamped objects nested inside the entry. `updateEntry` changes fields and records `modified`; archive toggles a flag; delete physically removes the record. |
+| Import behavior | The text file remains the underlying record, so external JRNL edits and file operations remain possible. | The Workwarrior-folder importer parses JRNL entries without an `id`, then puts them into the auto-increment store. It merges into existing profiles. **Inference from those code paths:** importing the same source repeatedly can create duplicate WebWarrior entries because each import receives fresh keys and the importer does not match prior entries. This should be verified separately before being treated as an operational bug report. |
+| Stream observations | Workwarrior's documented Stream event model gives a useful event envelope but is not itself a journal-entry ID scheme or a JRNL payload format. | `services/stream/intercept.js` maps journal write/update/annotate/delete/archive operations into events, but current event context stores summaries (for example, a short name or changed field names), not a complete entry snapshot or patch. It is useful history/provenance, but not sufficient on its own to recreate journal state. |
+
+### Identity and reconciliation implications
+
+1. **The timestamp slug is a locator, not a safe universal ID.** The header and slug have minute precision. Two entries with the same journal and minute produce the same slug; lookup and annotation by that slug can select ambiguously. This also makes the community source reference ambiguous in that case. See `lib/journal_scanner.py` around `date_to_slug`, `get_entry` and `annotate_entry`, and `lib/community-db.sh` `community_add_journal`.
+2. **A native-format-preserving app identity remains plausible.** An app-level identity could live in Warrior-managed metadata or a sidecar mapping while Workwarrior continues reading and writing the JRNL format expected by the underlying tool. This is a design option only. It would need durable backup, transfer, and mapping-repair rules.
+3. **Matching legacy entries is a separate problem from assigning IDs to new ones.** Body and timestamp may be edited, duplicated or moved between named journals. A hash of current content would change on edit; a minute timestamp may collide. Existing-entry migration likely needs an explicit matching/review strategy rather than pretending a derived locator is unique.
+4. **WebWarrior's local numeric keys are not enough for cross-copy references.** Its Community source references embed the profile name and numeric journal ID. Independently imported copies can assign different IDs to the same native entry.
+5. **Hard deletion loses sync evidence.** WebWarrior's journal delete removes the row. A future multi-copy reconciliation mechanism needs deletion history or equivalent retained evidence so a deleted entry is not silently resurrected by an older copy.
+6. **History needs payload semantics.** Current WebWarrior Stream intercept events can describe which operation and fields changed, but do not capture enough information to reconstruct all entry state. A future history layer must define how full values or replayable patches are represented, while keeping the native adapter contract intact.
+
+### Design questions carried forward
+
+- Is Warrior identity attached to the app-level entity, to a particular native representation, or both through a mapping?
+- How can an ID mapping survive ordinary JRNL edits, file moves, profile restore and edits made outside Workwarrior?
+- For legacy text entries, which cases can be matched confidently and which must be presented for user review?
+- Which journal fields can be merged independently? Should annotations merge as separate append-like child events, and how are edited or deleted annotations represented?
+- What is the smallest portable change envelope that can drive both WebWarrior's IndexedDB and Workwarrior's JRNL adapter?
+- Can a local sync exchange carry the history needed to reconcile, or must each side export a current snapshot plus a change journal?
+
 ## Understanding log
+
+
+### 2026-12-06 — Journal identity across the native adapter and browser store
+
+**Observation:** Workwarrior stores JRNL-compatible text and currently exposes minute-derived `date_slug` references for scanning and community links. WebWarrior stores entries in origin/profile-local IndexedDB with auto-increment keys; its folder importer supplies no IDs for imported JRNL entries. WebWarrior's journal API physically deletes entries, while its Stream interceptor records operation summaries rather than full replayable entry values.
+
+**Interpretation:** Native-format preservation and Warrior-level identity can coexist in principle, but old-entry matching, collisions, sidecar durability, deletion history and payload semantics remain unsolved. Timestamp and numeric storage keys must not be mistaken for portable entity identity.
+
+**Possible Warrior value:** A journal slice can exercise an app-level identity mapping and a portable change envelope without first changing JRNL's native format. The importer behavior suggests a separate idempotency question to verify.
+
+**Open questions:** Legacy-match procedure; mapping location and recovery; annotation identity/merge; deletion tombstones; import idempotency; complete payload or patch representation; minimum user review for uncertain matches.
+
+**Decision status:** None. The findings are code inspection and inference, not an adoption decision or verified bug report.
 
 ### 2026-12-06 — Local-first Warrior, cross-project identity and Stream
 
