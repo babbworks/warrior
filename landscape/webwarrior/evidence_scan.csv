@@ -1,0 +1,12 @@
+area,source,finding,type,revision,coverage,gap
+Architecture/product intent,docs/architecture-journey.md; docs/service-contract.md,Standalone static application replaces local CLI dependencies with JS services and IndexedDB.,Documentation,4e29d54,Reviewed excerpts,Reconcile roadmap vs current actual services.
+DB schema,storage/db.js,"Per-profile database; UUID task key, autoIncrement IDs for time/journal/ledger/list, names/meta for other stores.",Code,4e29d54,Reviewed,Migration/versioning and transaction semantics need audit.
+Profile registry,storage/profiles.js,Names in localStorage select DBs; delete removes DB; metadata stores named resources.,Code,4e29d54,Reviewed,Backup/restore and cross-origin profile identity.
+Journal service,services/journal/index.js,CRUD-like operations; nested timestamped annotations; archive flag; physical deletion.,Code,4e29d54,Reviewed,Annotation IDs and delete history.
+Import,storage/import.js,Folder picker parses Workwarrior data; JRNL entries omit ids before autoIncrement put; merge path exists.,Code,4e29d54,Relevant functions read,Verify repeated import behavior and parsing fidelity.
+Export,services/export/index.js,JSON export returns tasks/intervals/journals/ledger/accounts; CSV and Markdown/hledger exports available.,Code,4e29d54,Reviewed service,"Map UI format coverage, lossiness and JSON restore."
+Stream interception,services/stream/intercept.js,Operation events often carry short names/field lists; add-entry object extraction and event identity need deeper audit.,Code,4e29d54,Relevant maps sampled,Trace actual line payload and replay consumers.
+Community,services/community/index.js,"Separate database, local numeric keys and source_ref links to task/journal/ledger.",Code,4e29d54,Relevant schema/helpers read,"Review schema upgrade, relation repair and copy semantics."
+PWA/deployment,sw.js; docs/superpowers/specs/2026-12-06-workwarrior-org-landing-design.md,App-asset cache separated from site pages; storage remains origin-scoped.,Code/spec,4e29d54,Reviewed,"Offline first-install, update, quota and Safari/iOS behavior."
+UI/service boundary,app.js; docs/service-contract.md,UI composes services; service layer explicitly receives profile.,Code/spec,4e29d54,Architecture plus samples,Large app.js boundaries and worker-safe service coverage.
+Recovery status,docs/recovery-2026-12-05.md,Cross-profile search merged; branch state and historical plan context described.,Handoff,4e29d54,Reviewed,Compare all tracked plans/backlog with main.
